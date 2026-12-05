@@ -1,0 +1,24 @@
+services:
+  postgres:
+    image: postgres:18
+    container_name: perritos-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: perritos_db
+      POSTGRES_USER: perritos
+      POSTGRES_PASSWORD: perritos123
+    ports:
+      # 5433 en tu PC -> 5432 dentro del contenedor.
+      # Se usa 5433 porque tu PostgreSQL de Windows ya ocupa el 5432.
+      - "5433:5432"
+    volumes:
+      - perritos_data:/var/lib/postgresql
+      - ./db/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U perritos -d perritos_db"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  perritos_data:
